@@ -8,3 +8,4 @@ __pycache__/
 codes/
 press/manifest.json
 press/llms.txt
+transcripts.tar.gz
