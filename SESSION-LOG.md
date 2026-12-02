@@ -129,3 +129,18 @@ Quota checked 15:12 WIB: can_submit=true (day cap 6, taken 0).
 - At-submission checks (repo_public, repo_owner via .makefun/owner.json,
   repo_created_after_open 08:36Z, commit_in_repo, duplicate_snapshot) are
   site-side; repo is public, claim file committed, commit pushed.
+
+## 2026-12-02 15:46 WIB — kit check #2 (bundle fee6da73, commit cfd8a118)
+- 13 passed, 1 failed, 6 skipped, 5 checked at submission. Exit 1.
+- thinking_reproduces NOW PASSES: 747/770 counted lines authored (97.0%),
+  1.0% unwritten; main.ts has 20 authored lines.
+- Only failure left: thinking_priced (0 usage rows) — subagent rows are written
+  only once this run completes; the top-level agent MUST re-bundle with
+  --muse-usage (SELECT over agent_ids 522a48fb-f362-4405-bb68-ba4e70077492 and
+  a5da424e-0d23-40cc-b2e1-ef9324f4952f) and re-check before submitting.
+- The parent must also re-bundle after this turn ends: the bundle above does not
+  include the kit-check turns or the final log edit.
+- STOPPED AT PREVIEW as ordered. No post to X made, no entry submitted.
+- Waiting on the user: (1) approve posting video.mp4 to X with POST-DRAFT.md text;
+  (2) after posting, put the real post URL in POST.json, commit + push, re-bundle
+  with usage rows, re-check, then submit (needs the user's explicit go-ahead).
