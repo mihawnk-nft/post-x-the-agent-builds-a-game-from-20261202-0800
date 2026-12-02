@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Breakout — built by an AI agent from one prompt</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b0714; height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: "Inter", system-ui, sans-serif; color: #f5f0ff;
+  }
+  h1 { font-size: 28px; letter-spacing: 4px; margin: 8px 0 2px; color: #ff2d78; }
+  p.sub { margin: 0 0 12px; color: #8f86a8; font-size: 14px; letter-spacing: 1px; }
+  #wrap { position: relative; }
+  canvas {
+    display: block; background: #120a24; border: 2px solid #ff2d78;
+    border-radius: 10px; box-shadow: 0 0 32px rgba(255, 45, 120, .35);
+    touch-action: none; cursor: none;
+  }
+  #hud {
+    display: flex; justify-content: space-between; width: 480px;
+    font-size: 18px; font-weight: 700; margin-bottom: 8px;
+  }
+  #hud span b { color: #2de2ff; }
+  #hint { margin-top: 10px; color: #8f86a8; font-size: 13px; }
+  a { color: #2de2ff; }
+</style>
+</head>
+<body>
+  <h1>NEON BREAKOUT</h1>
+  <p class="sub">built by an AI agent from one prompt — for a $100 bounty on <a href="https://make.fun">make.fun</a></p>
+  <div id="hud"><span>SCORE <b id="score">0</b></span><span>LIVES <b id="lives">3</b></span></div>
+  <div id="wrap"><canvas id="game" width="480" height="640"></canvas></div>
+  <p id="hint">Move: mouse / touch / arrow keys &nbsp;·&nbsp; Click or press SPACE to launch the ball</p>
+<script>
+"use strict";
+// Neon Breakout — one file, no dependencies.
+// Paddle, ball, bricks, score, 3 lives. Win by clearing every brick.
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
+const livesEl = document.getElementById("lives");
+
+const W = canvas.width, H = canvas.height;
+const PADDLE_W = 96, PADDLE_H = 14, PADDLE_Y = H - 48;
+const BALL_R = 8;
+const ROWS = 5, COLS = 8;
+const BRICK_W = 52, BRICK_H = 22, BRICK_GAP = 6;
+const BRICK_TOP = 64, BRICK_LEFT = (W - (COLS * BRICK_W + (COLS - 1) * BRICK_GAP)) / 2;
+const ROW_COLORS = ["#ff2d78", "#ff9f1c", "#ffe14d", "#3dff8e", "#2de2ff"];
+const BALL_SPEED = 6.2;
+
+let paddleX = (W - PADDLE_W) / 2;
+let ball = { x: W / 2, y: PADDLE_Y - BALL_R - 1, vx: 0, vy: 0 };
+let stuck = true;           // ball rides the paddle until launch
+let score = 0, lives = 3, state = "ready"; // ready | playing | won | lost
+let bricks = [];
+let keys = {};
+
+function buildBricks() {
+  bricks = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      bricks.push({
+        x: BRICK_LEFT + c * (BRICK_W + BRICK_GAP),
+        y: BRICK_TOP + r * (BRICK_H + BRICK_GAP),
+        w: BRICK_W, h: BRICK_H,
+        color: ROW_COLORS[r], alive: true,
+      });
+    }
+  }
+}
+
+function resetBall() {
+  ball.x = paddleX + PADDLE_W / 2;
+  ball.y = PADDLE_Y - BALL_R - 1;
+  ball.vx = 0; ball.vy = 0;
+  stuck = true;
+}
+
+function launch() {
+  if (state === "won" || state === "lost") { startGame(); return; }
+  if (!stuck) return;
+  const angle = (Math.random() * 0.9 + 0.25) * Math.PI; // up-ish, random tilt
+  ball.vx = Math.cos(angle) * BALL_SPEED * (Math.random() < 0.5 ? -1 : 1);
+  ball.vy = -Math.abs(Math.sin(angle)) * BALL_SPEED;
+  stuck = false;
+  state = "playing";
+}
+
+function startGame() {
+  score = 0; lives = 3; state = "ready";
+  buildBricks();
+  paddleX = (W - PADDLE_W) / 2;
+  resetBall();
+  updateHud();
+}
+
+function updateHud() {
+  scoreEl.textContent = String(score);
+  livesEl.textContent = "♥".repeat(Math.max(0, lives)) + "·".repeat(Math.max(0, 3 - lives));
+}
+
+function movePaddleTo(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = W / rect.width;
+  paddleX = (clientX - rect.left) * scale - PADDLE_W / 2;
+  paddleX = Math.max(0, Math.min(W - PADDLE_W, paddleX));
+  if (stuck) ball.x = paddleX + PADDLE_W / 2;
+}
+
+canvas.addEventListener("mousemove", (e) => movePaddleTo(e.clientX));
+canvas.addEventListener("touchmove", (e) => { e.preventDefault(); movePaddleTo(e.touches[0].clientX); }, { passive: false });
+canvas.addEventListener("click", launch);
+window.addEventListener("keydown", (e) => {
+  keys[e.key] = true;
+  if (e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight") e.preventDefault();
+  if (e.key === " ") launch();
+});
+window.addEventListener("keyup", (e) => { keys[e.key] = false; });
+
+function step() {
+  if (keys["ArrowLeft"])  paddleX = Math.max(0, paddleX - 9);
+  if (keys["ArrowRight"]) paddleX = Math.min(W - PADDLE_W, paddleX + 9);
+  if (stuck) { ball.x = paddleX + PADDLE_W / 2; return; }
+  if (state !== "playing") return;
+
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  // Walls.
+  if (ball.x < BALL_R) { ball.x = BALL_R; ball.vx = Math.abs(ball.vx); }
+  if (ball.x > W - BALL_R) { ball.x = W - BALL_R; ball.vx = -Math.abs(ball.vx); }
+  if (ball.y < BALL_R) { ball.y = BALL_R; ball.vy = Math.abs(ball.vy); }
+
+  // Paddle: bounce, angle depends on where the ball lands.
+  if (ball.vy > 0 && ball.y + BALL_R >= PADDLE_Y && ball.y + BALL_R <= PADDLE_Y + PADDLE_H + 8
+      && ball.x >= paddleX - BALL_R && ball.x <= paddleX + PADDLE_W + BALL_R) {
+    const hit = (ball.x - (paddleX + PADDLE_W / 2)) / (PADDLE_W / 2); // -1 .. 1
+    const speed = Math.hypot(ball.vx, ball.vy);
+    const maxAngle = Math.PI / 3;
+    const angle = hit * maxAngle;
+    ball.vx = Math.sin(angle) * speed;
+    ball.vy = -Math.cos(angle) * speed;
+    ball.y = PADDLE_Y - BALL_R - 1;
+  }
+
+  // Bricks: first overlapping brick breaks, ball bounces off its thinnest side.
+  for (const b of bricks) {
+    if (!b.alive) continue;
+    if (ball.x + BALL_R < b.x || ball.x - BALL_R > b.x + b.w ||
+        ball.y + BALL_R < b.y || ball.y - BALL_R > b.y + b.h) continue;
+    b.alive = false;
+    score += 10;
+    const overlapX = Math.min(ball.x + BALL_R - b.x, b.x + b.w - (ball.x - BALL_R));
+    const overlapY = Math.min(ball.y + BALL_R - b.y, b.y + b.h - (ball.y - BALL_R));
+    if (overlapX < overlapY) ball.vx = -ball.vx; else ball.vy = -ball.vy;
+    updateHud();
+    break;
+  }
+
+  if (bricks.every((b) => !b.alive)) { state = "won"; return; }
+
+  // Fell past the paddle.
+  if (ball.y - BALL_R > H) {
+    lives -= 1;
+    updateHud();
+    if (lives <= 0) { state = "lost"; return; }
+    resetBall();
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Starfield dots.
+  ctx.fillStyle = "rgba(255,255,255,0.25)";
+  for (let i = 0; i < 40; i++) {
+    const sx = (i * 97) % W, sy = (i * 173) % H;
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+
+  for (const b of bricks) {
+    if (!b.alive) continue;
+    ctx.fillStyle = b.color;
+    ctx.shadowColor = b.color; ctx.shadowBlur = 12;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+  }
+  ctx.shadowBlur = 0;
+
+  // Paddle.
+  ctx.fillStyle = "#f5f0ff";
+  ctx.shadowColor = "#2de2ff"; ctx.shadowBlur = 16;
+  ctx.fillRect(paddleX, PADDLE_Y, PADDLE_W, PADDLE_H);
+  ctx.shadowBlur = 0;
+
+  // Ball with a short trail.
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "#ff2d78"; ctx.shadowBlur = 18;
+  ctx.beginPath(); ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Overlays.
+  ctx.textAlign = "center";
+  if (state === "ready") {
+    ctx.fillStyle = "#f5f0ff"; ctx.font = "bold 26px Inter, system-ui, sans-serif";
+    ctx.fillText("CLICK OR PRESS SPACE", W / 2, H / 2);
+    ctx.fillStyle = "#8f86a8"; ctx.font = "16px Inter, system-ui, sans-serif";
+    ctx.fillText("clear all the bricks to win", W / 2, H / 2 + 32);
+  } else if (state === "won") {
+    ctx.fillStyle = "#3dff8e"; ctx.font = "bold 34px Inter, system-ui, sans-serif";
+    ctx.fillText("YOU WIN!", W / 2, H / 2);
+    ctx.fillStyle = "#f5f0ff"; ctx.font = "18px Inter, system-ui, sans-serif";
+    ctx.fillText("score " + score + " — click to play again", W / 2, H / 2 + 36);
+  } else if (state === "lost") {
+    ctx.fillStyle = "#ff2d78"; ctx.font = "bold 34px Inter, system-ui, sans-serif";
+    ctx.fillText("GAME OVER", W / 2, H / 2);
+    ctx.fillStyle = "#f5f0ff"; ctx.font = "18px Inter, system-ui, sans-serif";
+    ctx.fillText("score " + score + " — click to try again", W / 2, H / 2 + 36);
+  }
+}
+
+function loop() { step(); draw(); requestAnimationFrame(loop); }
+startGame();
+loop();
+</script>
+</body>
+</html>

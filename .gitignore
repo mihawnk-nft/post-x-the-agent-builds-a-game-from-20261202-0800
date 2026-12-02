@@ -1,0 +1,8 @@
+base.mp4
+frames/
+out/
+render.log
+render2.log
+render3.log
+__pycache__/
+codes/
