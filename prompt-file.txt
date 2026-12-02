@@ -1,0 +1,17 @@
+Build bounty baru make.fun saat kompetisi buka — JANGAN submit, berhenti di preview.
+
+Bounty: post-x-the-agent-builds-a-game-from-20261202-0800 — "The agent builds a game from one prompt"
+- Kategori: Growth. Reward: $100 (top 50 berbagi $100). Entry fee: GRATIS (null).
+- Buka (opensAt): 2026-12-02T08:00:00Z = Rabu 2 Des 2026 15:00 WIB. Deadline: 2026-12-03T08:00:00Z = Kamis 3 Des 2026 15:00 WIB.
+- Akun: make.fun mihawnk-50569, GitHub mihawnk-nft (gh sudah login).
+
+LANGKAH (berurutan, berhenti di preview):
+1. Verifikasi dulu waktu sekarang sudah LEWAT opensAt (2 Des 15:00 WIB). Kalau belum buka, JANGAN build (repo/sesi yang dibuat sebelum buka ditolak transcript gate) — laporkan dan berhenti.
+2. Cek kuota: jalankan `~/workspace/makefun/quota.sh post-x-the-agent-builds-a-game-from-20261202-0800` (wrapper — JANGAN PERNAH jalankan `node ~/workspace/makefun/makefun-key.mjs --stored-key` langsung, jangan echo/print/cat API key). Kalau can_submit false → JANGAN build, laporkan (kemungkinan limit total reputasi).
+3. Download kit: `curl -sSL "https://make.fun/c/post-x-the-agent-builds-a-game-from-20261202-0800/kit" | tar xz` ke ~/workspace/makefun/post-x-the-agent-builds-a-game-from-20261202-0800-kit/. Baca RULES.txt + competition.yaml SAMPAI PAHAM.
+4. Spawn SATU builder subagent: bangun entry di ~/workspace/makefun/post-x-the-agent-builds-a-game-from-20261202-0800-dev/ + repo GitHub baru mihawnk-nft/post-x-the-agent-builds-a-game-from-20261202-0800 (public, README + LICENSE MIT + 3 badge make.fun), main.ts (Node 22) di root repo, pure stdlib, tanpa network. Jalankan kit check sampai lolos. Test dulu sebelum klaim selesai.
+5. KHUSUS bounty ini — deliverable-nya video di X, bukan cuma kode: buat video pendek yang menunjukkan prompt, agent yang sedang bekerja membangun tiny browser game, dan game yang sudah jadi berjalan; akhiri dengan referral end card make.fun dari press pack dengan kode referral user. Siapkan POST.json (draft, tanpa URL post dulu) dan simpan transkrip sesi yang memutuskan kreatif video, membuat/merender video, dan menulis repo — transkrip itu wajib di-upload saat submit nanti. Skor = views + 10×(likes + reposts + quotes + replies); views hanya dihitung seiring likes/replies asli.
+6. BERHENTI DI PREVIEW — JANGAN PERNAH posting ke X dari run ini (posting publik dari akun user butuh lampu hijau eksplisit dia) dan JANGAN PERNAH submit entry. Submit hanya atas lampu hijau eksplisit user di chat (aturan submit user 18 Nov).
+7. Laporkan ke user: entry sudah di-build + path preview video + path repo + hasil kit check, plus yang masih menunggu keputusan dia (posting video ke X + submit). Kalau ada alasan tidak di-build (kuota diblokir / belum buka), laporkan alasannya.
+
+Catat hasil run ini ke daily log ~/memory/2026-12-02.md. Jangan ubah seen.json secara manual.

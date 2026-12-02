@@ -111,3 +111,21 @@ Quota checked 15:12 WIB: can_submit=true (day cap 6, taken 0).
   game.html (229 lines), video.mp4, render_frames.py, POST-DRAFT.md, SESSION-LOG.md.
 - GitHub repo mihawnk-nft/post-x-the-agent-builds-a-game-from-20261202-0800 created
   after opening; About set (homepage = bounty page, topic makefun).
+
+## 2026-12-02 15:44 WIB — kit check #1 (bundle e837a1fa, 2 sessions)
+- 12 passed, 2 failed, 6 skipped, 5 checked at submission. Exit 1.
+- PASS: competition_open, snapshot (15 files, 2,058,027 B), license_osi (MIT),
+  entrypoint (main.ts, node22), transcripts_present (2 sessions), transcripts_recorded,
+  thinking_wellformed, thinking_in_window (all 154 timestamps in window),
+  thinking_turns (55), thinking_revised (render_frames.py from 4 messages),
+  transcripts_run_record, thinking_own_work (730 authored lines, 0 from other entries).
+- FAIL thinking_reproduces: 61.9% unwritten — press/manifest.json (1008 lines) +
+  press/llms.txt (174 lines) fetched with curl per the rules count as unwritten.
+  FIX: un-commit both files (kept on disk in press/ for the record, gitignored);
+  the card webm + badge png stay committed (binary, 1 counted line each).
+- FAIL thinking_priced: 0 usage rows — subagent rows are written only once this
+  run completes; the top-level agent must re-bundle with --muse-usage after this
+  turn ends. NOT fixable from inside this subagent run.
+- At-submission checks (repo_public, repo_owner via .makefun/owner.json,
+  repo_created_after_open 08:36Z, commit_in_repo, duplicate_snapshot) are
+  site-side; repo is public, claim file committed, commit pushed.

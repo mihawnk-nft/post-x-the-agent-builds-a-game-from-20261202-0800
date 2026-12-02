@@ -6,3 +6,5 @@ render2.log
 render3.log
 __pycache__/
 codes/
+press/manifest.json
+press/llms.txt
